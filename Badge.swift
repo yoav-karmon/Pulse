@@ -39,19 +39,46 @@ private func attribute(_ element:AXUIElement, _ key:String) -> CFTypeRef? {
     return result
 }
 
-func dockBadges(_ sources:Set<Source>) -> [Source:Badge] {
-    var result = Dictionary(uniqueKeysWithValues:sources.map { ($0,Badge.unavailable) })
-    // Use available Dock labels even if this build has no Accessibility grant.
-    if DockAnchor.current() != nil,
-       let data = try? Data(contentsOf:DockAnchor.directory.appendingPathComponent("Badges.json")),
-       let labels = try? JSONDecoder().decode([String:String].self,from:data),
-       let timestamp = Double(labels["_time"] ?? ""), abs(Date().timeIntervalSince1970-timestamp)<25 {
-        for source in sources {
-            if let id = Bundle(path:source.path)?.bundleIdentifier, let badge = labels[id] {
-                result[source] = Badge(badge)
-            }
-        }
+struct SharedBadges {
+    let values: [String:String]
+    static func current() -> SharedBadges? {
+        guard let data = try? Data(contentsOf:DockAnchor.directory.appendingPathComponent("Badges.json")),
+              let labels = try? JSONDecoder().decode([String:String].self,from:data),
+              let timestamp = Double(labels["_time"] ?? ""), abs(Date().timeIntervalSince1970-timestamp)<12,
+              let pid = Int32(labels["_owner"] ?? ""),
+              NSRunningApplication(processIdentifier:pid)?.bundleIdentifier == "local.pulsedock.shell" else {return nil}
+        return SharedBadges(values:labels)
     }
+    var trusted:Bool {values["_access"] == "yes"}
+    func badge(_ source:Source)->Badge {
+        guard let id = Bundle(path:source.path)?.bundleIdentifier, let value = values[id] else {return .unavailable}
+        return Badge(value)
+    }
+}
+
+extension Badge {
+    static func aggregate(_ badges:[Badge])->Badge {
+        var total = 0, partial = false, activity = false, available = false
+        for badge in badges {
+            switch badge {
+            case .unavailable: continue
+            case .none: break
+            case .activity: activity = true
+            case let .count(n,plus):
+                total += min(n,1_000_000)
+                partial = partial || plus
+            }
+            available = true
+        }
+        if total>0 {return .count(total,partial || activity)}
+        if activity {return .activity}
+        return available || badges.isEmpty ? .none : .unavailable
+    }
+}
+
+func dockBadges(_ sources:Set<Source>,shared:SharedBadges?) -> [Source:Badge] {
+    var result = Dictionary(uniqueKeysWithValues:sources.map { ($0,shared?.badge($0) ?? .unavailable) })
+    if shared?.trusted == true {return result}
     guard AXIsProcessTrusted(),
           let dock = NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.dock").first else { return result }
     let app = AXUIElementCreateApplication(dock.processIdentifier)
@@ -60,11 +87,12 @@ func dockBadges(_ sources:Set<Source>) -> [Source:Badge] {
           let items = attribute(list,kAXChildrenAttribute) as? [AXUIElement] else { return result }
     for item in items {
         guard let name = attribute(item,kAXTitleAttribute) as? String,
-              let source = Source(rawValue:name), sources.contains(source) else { continue }
+              let source = Source(rawValue:String(name.unicodeScalars.filter{$0.properties.generalCategory != .format})), sources.contains(source) else { continue }
         var value: CFTypeRef?
         switch AXUIElementCopyAttributeValue(item,"AXStatusLabel" as CFString,&value) {
-        case .noValue: result[source] = Badge.none
-        case .success: result[source] = Badge(value as? String)
+        case .noValue, .success:
+            let direct = Badge(value as? String)
+            if direct != .none || result[source] == .unavailable {result[source] = direct}
         default: break
         }
     }

@@ -25,8 +25,8 @@ The script runs the tests, builds the app, and verifies its local ad hoc signatu
 
 ## Use Pulse
 
-- Click the speech bubble with a handset to open the panel. Click again or press Escape to dismiss it. The menu bar count tracks WhatsApp.
-- Use the gear beside **Notifications** to choose WhatsApp, Messages, Slack, Phone, FaceTime, Mail, Calendar, or Reminders. A gray question mark means Pulse couldn't read a badge. Keep the app in the Dock and enable its badges in macOS.
+- Click the speech bubble with a handset to open the panel. Click again or press Escape to dismiss it. The menu bar count and Notifications header combine the available badges for your selected apps. With Pulse Dock 1.3 and helper 1.3, both interfaces read the same current badge snapshot.
+- Use the gear beside **Notifications** to choose WhatsApp, Messages, Slack, Phone, FaceTime, Mail, Calendar, or Reminders. A clear tile means the app has no badge. A gray question mark means Pulse couldn't read a badge and excludes that app from the total. Keep the app in the Dock and enable its badges in macOS.
 - Choose **Show All** to open Apple Notification Center. Pulse's history records badge changes while the app runs.
 - Use **Edit** beside **Quick Access** to choose apps and settings. Right-click a shortcut to move or remove it.
 

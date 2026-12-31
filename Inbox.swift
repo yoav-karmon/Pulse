@@ -40,10 +40,12 @@ struct Change: Identifiable {
     var openCenter: () -> Void = {}
     var openSettings: () -> Void = {}
     var dismiss: () -> Void = {}
+    var total:Badge { Badge.aggregate(sources.map{badges[$0] ?? .unavailable}) }
     func poll() {
-        access = AXIsProcessTrusted()
+        let shared = SharedBadges.current()
+        access = shared?.trusted == true || AXIsProcessTrusted()
         let tracked = Set(sources + Source.initial)
-        record(dockBadges(tracked))
+        record(dockBadges(tracked,shared:shared))
     }
     func record(_ next:[Source:Badge]) {
         for source in Source.allCases {
@@ -109,6 +111,7 @@ struct InboxPanel: View {
         VStack(alignment:.leading,spacing:7) {
             HStack(spacing:9) {
                 Text("Notifications").font(.system(size:15,weight:.semibold))
+                if model.total != .unavailable {CountCircle(badge:model.total,compact:true)}
                 Spacer()
                 Button { model.poll(); refresh += 1 } label: { Image(systemName:"arrow.clockwise") }.help("Refresh")
                 Menu {

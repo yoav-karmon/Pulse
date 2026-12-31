@@ -108,6 +108,11 @@ final class PulsePanel: NSPanel {
         button.action = #selector(click)
         button.sendAction(on:[.leftMouseDown,.rightMouseUp])
         update()
+        if CommandLine.arguments.contains("--check-badges") {
+            for source in inbox.sources {print(source.rawValue,inbox.badges[source]?.label ?? "?")}
+            print("Total",inbox.total.label,"Shared access",SharedBadges.current()?.trusted == true)
+            exit(0)
+        }
         if CommandLine.arguments.contains("--check-placement") {
             let docked = DockAnchor.current() != nil
             print("Dock anchor:",docked,"Menu bar:",item.isVisible,"Accessibility:",AXIsProcessTrusted())
@@ -125,16 +130,16 @@ final class PulsePanel: NSPanel {
         } else if CommandLine.arguments.contains("--show") {
             DispatchQueue.main.async { self.showInbox() }
         }
-        timer = Timer.scheduledTimer(withTimeInterval:5,repeats:true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval:2,repeats:true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
         }
-        timer?.tolerance = 1
+        timer?.tolerance = 0.25
     }
     private func update() {
         let showItem = DockAnchor.current() == nil
         if item.isVisible != showItem { item.isVisible = showItem }
         inbox.poll()
-        let value = inbox.badges[.whatsapp] ?? .unavailable
+        let value = inbox.total
         guard value != last || item.button?.image == nil else { return }
         let notify = value.increased(from:last)
         last = value
@@ -142,11 +147,11 @@ final class PulsePanel: NSPanel {
         guard let button = item.button else { return }
         button.contentTintColor = nil
         let active = value != .none && value != .unavailable
-        button.image = NSImage(systemSymbolName:active ? "phone.bubble.fill" : "phone.bubble", accessibilityDescription:"WhatsApp")
+        button.image = NSImage(systemSymbolName:active ? "phone.bubble.fill" : "phone.bubble", accessibilityDescription:"Pulse")
         button.title = value.label.isEmpty ? "" : " " + value.label
         let detail = value == .unavailable ? "Badge unavailable" : value == .none ? "No badge" : "Badge " + value.label
-        button.toolTip = "WhatsApp · " + detail + "\nClick for Pulse. Right-click for options."
-        button.setAccessibilityLabel("Pulse, WhatsApp, " + detail)
+        button.toolTip = "Notifications · " + detail + "\nClick for Pulse. Right-click for options."
+        button.setAccessibilityLabel("Pulse, notifications, " + detail)
         if notify { pulse() }
     }
     @objc private func pulse() {
@@ -183,14 +188,14 @@ final class PulsePanel: NSPanel {
             entry.target = self
         }
         if !AXIsProcessTrusted() { add("Allow Accessibility…",#selector(requestAccess)) }
-        else if last == .unavailable { menu.addItem(withTitle:"Keep WhatsApp in the Dock",action:nil,keyEquivalent:"") }
+        else if last == .unavailable { menu.addItem(withTitle:"Keep notification apps in the Dock",action:nil,keyEquivalent:"") }
         add("Apple Notification Center",#selector(showNative))
         add("Notification Settings…",#selector(settings))
         add("Pulse on new activity",#selector(togglePulse))
         menu.items.last?.state = pulseEnabled ? .on : .off
         if pulseEnabled { add("Test pulse",#selector(pulse)) }
         menu.addItem(.separator())
-        add("Quit WhatsApp Pulse",#selector(quit))
+        add("Quit Pulse",#selector(quit))
         item.menu = menu
         item.button?.performClick(nil)
         item.menu = nil
