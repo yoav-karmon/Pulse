@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+*.app/
+*.dSYM/
+*.zip
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.sqlite*
+*.db
+*.log
