@@ -41,6 +41,17 @@ private func attribute(_ element:AXUIElement, _ key:String) -> CFTypeRef? {
 
 func dockBadges(_ sources:Set<Source>) -> [Source:Badge] {
     var result = Dictionary(uniqueKeysWithValues:sources.map { ($0,Badge.unavailable) })
+    // Use available Dock labels even if this build has no Accessibility grant.
+    if DockAnchor.current() != nil,
+       let data = try? Data(contentsOf:DockAnchor.directory.appendingPathComponent("Badges.json")),
+       let labels = try? JSONDecoder().decode([String:String].self,from:data),
+       let timestamp = Double(labels["_time"] ?? ""), abs(Date().timeIntervalSince1970-timestamp)<25 {
+        for source in sources {
+            if let id = Bundle(path:source.path)?.bundleIdentifier, let badge = labels[id] {
+                result[source] = Badge(badge)
+            }
+        }
+    }
     guard AXIsProcessTrusted(),
           let dock = NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.dock").first else { return result }
     let app = AXUIElementCreateApplication(dock.processIdentifier)

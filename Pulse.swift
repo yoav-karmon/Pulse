@@ -40,7 +40,7 @@ final class PulsePanel: NSPanel {
         inbox.adding = false
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows:Bool) -> Bool {
-        if !panel.isVisible { showInbox() }
+        if !panel.isVisible || DockAnchor.current() != nil { showInbox() }
         return true
     }
     private func launchTile(_ tile:PulseItem,appOnly:Bool) {
@@ -74,7 +74,11 @@ final class PulsePanel: NSPanel {
         inbox.poll()
         panel.contentView = NSHostingView(rootView:BoardView(model:inbox,board:board))
         let area = screen.visibleFrame
-        panel.setFrameTopLeftPoint(NSPoint(x:area.maxX-440,y:area.maxY-24))
+        if let origin = DockAnchor.current()?.origin(in:area,size:panel.frame.size) {
+            panel.setFrameOrigin(origin)
+        } else {
+            panel.setFrameTopLeftPoint(NSPoint(x:area.maxX-440,y:area.maxY-24))
+        }
         NSApp.activate(ignoringOtherApps:true)
         panel.makeKeyAndOrderFront(nil)
     }
@@ -104,6 +108,11 @@ final class PulsePanel: NSPanel {
         button.action = #selector(click)
         button.sendAction(on:[.leftMouseDown,.rightMouseUp])
         update()
+        if CommandLine.arguments.contains("--check-placement") {
+            let docked = DockAnchor.current() != nil
+            print("Dock anchor:",docked,"Menu bar:",item.isVisible,"Accessibility:",AXIsProcessTrusted())
+            exit(item.isVisible == docked ? 1 : 0)
+        }
         if CommandLine.arguments.contains("--test-toggle") {
             DispatchQueue.main.async {
                 for expected in [true,false,true,false] {
@@ -122,6 +131,8 @@ final class PulsePanel: NSPanel {
         timer?.tolerance = 1
     }
     private func update() {
+        let showItem = DockAnchor.current() == nil
+        if item.isVisible != showItem { item.isVisible = showItem }
         inbox.poll()
         let value = inbox.badges[.whatsapp] ?? .unavailable
         guard value != last || item.button?.image == nil else { return }

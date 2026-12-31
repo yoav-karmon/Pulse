@@ -3,6 +3,14 @@ import SwiftUI
 import SQLite3
 @main struct Tests {
     @MainActor static func main() {
+        let bounds = NSRect(x:0,y:0,width:1200,height:800)
+        let size = NSSize(width:388,height:514)
+        for edge in ["Top","Bottom","Right","Left"] {
+            let icon = NSRect(x:edge == "Right" ? 1130:20,y:edge == "Top" ? 730:20,width:50,height:50)
+            let dock = DockAnchor(pid:0,edge:edge,frames:[NSStringFromRect(icon)])
+            let panel = NSRect(origin:dock.origin(in:bounds,size:size)!,size:size)
+            precondition(bounds.contains(panel) && !panel.intersects(icon))
+        }
         let wave = (0..<100).map { OpeningWave.delay(for:$0) }
         precondition(wave[3] < wave[0] && wave[0] < wave[7] && wave[7] < wave[11])
         precondition(wave.allSatisfy { (0...0.20).contains($0) })

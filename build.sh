@@ -6,9 +6,9 @@ tmp=$(mktemp -d)
 app="$tmp/Pulse.app"
 mkdir -p "$app/Contents/MacOS"
 trap 'rm -rf "$tmp"' EXIT
-swiftc Badge.swift Favorites.swift Inbox.swift MenuItems.swift Board.swift Tests.swift -o "$tmp/tests"
+swiftc DockAnchor.swift Badge.swift Favorites.swift Inbox.swift MenuItems.swift Board.swift Tests.swift -o "$tmp/tests"
 "$tmp/tests"
-swiftc -O Badge.swift Favorites.swift Inbox.swift MenuItems.swift Board.swift Pulse.swift -o "$app/Contents/MacOS/Pulse"
+swiftc -O DockAnchor.swift Badge.swift Favorites.swift Inbox.swift MenuItems.swift Board.swift Pulse.swift -o "$app/Contents/MacOS/Pulse"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.connectioncontrols.pulse</string>
@@ -17,7 +17,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>Pulse</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.1.7</string>
+<key>CFBundleShortVersionString</key><string>1.1.8</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST

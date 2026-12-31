@@ -6,6 +6,10 @@ Pulse is a native macOS menu bar app that puts Dock badges, favorite conversatio
 
 *Preview with sample messages and badge counts. Select the image for the full-size view.*
 
+## Optional Pulse Dock placement
+
+With Pulse Dock 1.2 or later running, turn on **Folders → Move Pulse from menu bar to end of Dock** in Pulse Dock settings. The teal phone bubble opens the inbox alongside the Dock. Pulse checks the current button location and running Dock process. If the Dock closes or the option is disabled, the menu-bar button returns automatically. Available badge labels from the local Dock helper can supplement missing badges. Some menu actions and badges still require Pulse’s own Accessibility access.
+
 ## Build and run
 
 Use macOS 26 with the Xcode Command Line Tools or Xcode installed. Tested on Apple silicon with Swift 6.3.3.
