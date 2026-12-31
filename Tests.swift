@@ -79,6 +79,7 @@ import SQLite3
         if let path = ProcessInfo.processInfo.environment["RENDER_SAMPLE"] {
             _ = NSApplication.shared
             model.access = true
+            board.keys = Array(PulseItem.initial.prefix(8))
             model.badges = [.whatsapp:Badge("99+"),.slack:Badge("1"),.messages:Badge("59"),.phone:Badge("2")]
             model.favorites = [Favorite(name:"Alex",address:"test1"),Favorite(name:"Sam",address:"test2",slack:true)]
             model.previews[model.favorites[0].id] = Preview(text:"On my way. See you in ten minutes!",state:.unread,date:Date().addingTimeInterval(-300))

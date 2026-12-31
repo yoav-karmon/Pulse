@@ -2,6 +2,10 @@
 
 Pulse is a native macOS menu bar app that puts Dock badges, favorite conversations, and shortcuts in one compact panel. It uses SwiftUI and AppKit.
 
+<a href="docs/pulse.png"><img src="docs/pulse.png" width="420" alt="Pulse showing notification counts, two favorite conversations with read status, and eight Quick Access shortcuts"></a>
+
+*Preview with sample messages and badge counts. Select the image for the full-size view.*
+
 ## Build and run
 
 Use macOS 26 with the Xcode Command Line Tools or Xcode installed. Tested on Apple silicon with Swift 6.3.3.
